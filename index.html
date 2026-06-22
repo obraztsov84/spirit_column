@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор ректификационной колонны</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero">
+      <p class="eyebrow">HTML + JavaScript</p>
+      <h1>Калькулятор ректификационной колонны</h1>
+      <p class="hero-copy">
+        Расчет геометрии колонны и площади дефлегматора для периодической ректификации
+        смеси этанол-вода с учетом флегмового числа и падения спиртуозности в кубе.
+      </p>
+    </section>
+
+    <section class="panel form-panel">
+      <form id="calculatorForm" class="calculator-form" novalidate>
+        <div class="section-header">
+          <h2>Исходные данные</h2>
+          <p>Все значения задаются в единицах СИ, спиртуозность в объемных процентах.</p>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            <span>Тип колонны</span>
+            <select id="columnType" name="columnType">
+              <option value="packed">Насадочная</option>
+              <option value="tray">Тарельчатая</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Мощность нагрева, Вт</span>
+            <input id="power" name="power" type="number" min="1" step="1" value="3000">
+          </label>
+
+          <label>
+            <span>Теплота парообразования, Дж/кг</span>
+            <input id="latentHeat" name="latentHeat" type="number" min="1" step="1000" value="840000">
+          </label>
+
+          <label>
+            <span>Плотность пара, кг/м³</span>
+            <input id="vaporDensity" name="vaporDensity" type="number" min="0.001" step="0.001" value="1.6">
+          </label>
+
+          <label>
+            <span>Плотность жидкости, кг/м³</span>
+            <input id="liquidDensity" name="liquidDensity" type="number" min="1" step="1" value="920">
+          </label>
+
+          <label>
+            <span>Допустимая скорость пара, м/с</span>
+            <input id="allowedVelocity" name="allowedVelocity" type="number" min="0.01" step="0.01" value="1.2">
+          </label>
+
+          <label>
+            <span>Флегмовое число R</span>
+            <input id="refluxRatio" name="refluxRatio" type="number" min="0.1" step="0.1" value="3">
+          </label>
+
+          <label>
+            <span>Относительная летучесть alpha</span>
+            <input id="relativeVolatility" name="relativeVolatility" type="number" min="1.01" step="0.01" value="2.4">
+          </label>
+
+          <label>
+            <span>Среднелогарифмический перепад температур, К</span>
+            <input id="deltaTlm" name="deltaTlm" type="number" min="0.1" step="0.1" value="25">
+          </label>
+
+          <label>
+            <span>Начальная масса куба, кг</span>
+            <input id="boilerMass" name="boilerMass" type="number" min="0.1" step="0.1" value="40">
+          </label>
+
+          <label>
+            <span>Начальная спиртуозность сырья, % об.</span>
+            <input id="initialAbv" name="initialAbv" type="number" min="1" max="100" step="0.1" value="35">
+          </label>
+
+          <label>
+            <span>Целевая спиртуозность продукта, % об.</span>
+            <input id="targetAbv" name="targetAbv" type="number" min="1" max="100" step="0.1" value="96.6">
+          </label>
+
+          <label>
+            <span>Шаг расчета по массе отбора, кг</span>
+            <input id="productStepMass" name="productStepMass" type="number" min="0.01" step="0.01" value="0.25">
+          </label>
+
+          <label>
+            <span>Коэффициент запаса по высоте</span>
+            <input id="heightReserveFactor" name="heightReserveFactor" type="number" min="1" step="0.05" value="1.15">
+          </label>
+        </div>
+
+        <section id="packedFields" class="subsection">
+          <div class="section-header compact">
+            <h3>Параметры насадочной колонны</h3>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              <span>HETP, м</span>
+              <input id="hetp" name="hetp" type="number" min="0.01" step="0.01" value="0.25">
+            </label>
+
+            <label>
+              <span>Конструктивный запас, м</span>
+              <input id="packedReserveHeight" name="packedReserveHeight" type="number" min="0" step="0.01" value="0.4">
+            </label>
+          </div>
+        </section>
+
+        <section id="trayFields" class="subsection is-hidden">
+          <div class="section-header compact">
+            <h3>Параметры тарельчатой колонны</h3>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              <span>КПД тарелки</span>
+              <input id="trayEfficiency" name="trayEfficiency" type="number" min="0.1" max="1" step="0.01" value="0.65">
+            </label>
+
+            <label>
+              <span>Шаг тарелок, м</span>
+              <input id="traySpacing" name="traySpacing" type="number" min="0.05" step="0.01" value="0.2">
+            </label>
+
+            <label>
+              <span>Верхний запас, м</span>
+              <input id="trayTopReserve" name="trayTopReserve" type="number" min="0" step="0.01" value="0.3">
+            </label>
+
+            <label>
+              <span>Нижний запас, м</span>
+              <input id="trayBottomReserve" name="trayBottomReserve" type="number" min="0" step="0.01" value="0.5">
+            </label>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button id="calculateButton" type="submit">Рассчитать</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel output-panel">
+      <div class="section-header">
+        <h2>Результаты</h2>
+        <p>Итоги расчета, ограничения режима и ключевые точки цикла.</p>
+      </div>
+
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="summary" class="summary-grid"></div>
+      <div id="timeline" class="timeline"></div>
+      <div id="report" class="report"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
